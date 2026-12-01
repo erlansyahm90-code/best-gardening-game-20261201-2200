@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BENIH TERAKHIR: 40 Hari Menuju Panen Raya</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2f6b2a; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #hud { position: fixed; inset: 0; pointer-events: none; font-family: Arial, Helvetica, sans-serif; color: #fff; }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .box { background: rgba(20, 48, 18, 0.82); border: 2px solid rgba(255, 210, 61, 0.55); border-radius: 10px; text-shadow: 0 2px 0 #000; }
+  .label { font-size: 11px; font-weight: 900; letter-spacing: 2px; color: #ffd23d; }
+
+  /* Bar atas: judul kiri, kalender tengah, air+koin kanan. */
+  #hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 14px 0; gap: 10px; }
+  #hud-title { padding: 6px 14px 8px; }
+  #hud-title h1 { margin: 0; font-size: 26px; letter-spacing: 1px; color: #fff; }
+  #hud-title h1 b { color: #ffd23d; }
+  #hud-title .sub { font-size: 13px; font-weight: 700; color: #bfe8a8; letter-spacing: 1px; }
+  #hud-cal-wrap { padding: 6px 12px 7px; text-align: center; }
+  #hud-day { font-size: 24px; font-weight: 900; color: #fff; }
+  #hud-day-label { font-size: 12px; font-weight: 800; color: #7df3c9; letter-spacing: 1px; }
+  #hud-calendar { display: flex; gap: 2px; margin-top: 4px; }
+  .cal-cell { width: 15px; height: 15px; font-size: 9px; font-weight: 800; line-height: 15px; text-align: center;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); border-radius: 3px; color: #dfe9ff; }
+  .cal-cell.past { background: #2fae4e; color: #eaffea; border-color: #2fae4e; }
+  .cal-cell.today { background: #ffd23d; color: #221a00; border-color: #ffd23d; }
+  .cal-cell.offer { outline: 2px solid #ff5b3d; }
+  #hud-right { padding: 6px 14px 8px; text-align: right; min-width: 170px; }
+  #hud-water { font-size: 22px; font-weight: 900; color: #7fd4ff; }
+  #hud-water-bar-wrap { height: 9px; background: rgba(255,255,255,0.2); border-radius: 5px; margin-top: 3px; overflow: hidden; }
+  #hud-water-bar { height: 100%; background: #2fa8c9; width: 100%; }
+  #hud-coins { font-size: 18px; font-weight: 900; color: #ffd23d; margin-top: 3px; }
+
+  /* Panel kiri: papan pesanan 6 keluarga. */
+  #hud-orders-wrap { position: absolute; left: 14px; top: 118px; width: 268px; padding: 8px 12px 10px; }
+  #hud-orders { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
+  .order { display: grid; grid-template-columns: 86px 1fr; gap: 2px 8px; font-size: 13px; font-weight: 700; }
+  .order-name { color: #9ff5ff; }
+  .order-need { color: #fff; text-align: right; }
+  .order-bar { grid-column: 1 / 3; height: 7px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+  .order-bar i { display: block; height: 100%; background: #7be495; }
+  .order-note { grid-column: 1 / 3; font-size: 11px; color: #cfe8c0; font-weight: 600; }
+  .order.done .order-note { color: #ffd23d; }
+  .order.done .order-bar i { background: #ffd23d; }
+
+  /* Panel kanan: inventaris benih + panen. */
+  #hud-inv-wrap { position: absolute; right: 14px; top: 118px; width: 240px; padding: 8px 12px 10px; }
+  #hud-seeds { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
+  .seed { pointer-events: auto; cursor: pointer; display: flex; justify-content: space-between; gap: 6px;
+    background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); border-radius: 7px;
+    color: #fff; font-size: 13px; font-weight: 800; padding: 4px 9px; text-shadow: 0 1px 0 #000; text-align: left; }
+  .seed em { font-style: normal; color: #bfe8a8; font-size: 11px; }
+  .seed.sel { border-color: #ffd23d; background: rgba(255, 210, 61, 0.25); box-shadow: 0 0 10px rgba(255,210,61,0.6); }
+  #hud-harvest { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+  .harv b { color: #ffd27a; } .harv.total { color: #7df3c9; }
+
+  /* Bar bawah: pesan + aksi. */
+  #hud-bottom { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: 860px; max-width: 94vw; text-align: center; }
+  #hud-message { font-size: 15px; font-weight: 800; color: #ffe9a8; text-shadow: 0 2px 0 #000, 0 0 10px rgba(0,0,0,0.9); min-height: 20px; margin-bottom: 5px; }
+  #hud-selected { font-size: 12px; font-weight: 700; color: #dfe9ff; text-shadow: 0 2px 0 #000; margin-bottom: 6px; }
+  #hud-actions { display: flex; justify-content: center; gap: 8px; pointer-events: auto; }
+  #hud-actions button { font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: 1px; color: #fff;
+    background: rgba(20, 48, 18, 0.88); border: 2px solid #ffd23d; border-radius: 9px; padding: 8px 16px; cursor: pointer; text-shadow: 0 2px 0 #000; }
+  #hud-actions button:hover { background: #2f6b2a; }
+  #btn-sleep { background: rgba(90, 40, 10, 0.9) !important; border-color: #ff9a2e !important; }
+  #hud-tool { position: absolute; left: 14px; bottom: 118px; padding: 6px 12px; font-size: 13px; font-weight: 800; color: #ffd27a; }
+  #hud-hint { position: absolute; right: 14px; bottom: 118px; padding: 6px 12px; font-size: 12px; font-weight: 700; color: #dfe9ff; text-align: right; }
+  #hud-flash { position: absolute; left: 50%; top: 36%; transform: translate(-50%, -50%); font-size: 42px; font-weight: 900;
+    color: #8dff9e; opacity: 0; text-shadow: 0 3px 0 #000, 0 0 24px rgba(0,0,0,0.9); transition: opacity 0.15s; white-space: nowrap; }
+  #hud-flash.show { opacity: 1; }
+
+  /* Layar judul / pilihan / akhir. */
+  .screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(10, 30, 8, 0.55); pointer-events: auto; }
+  .card { width: 620px; max-width: 92vw; background: rgba(18, 44, 16, 0.95); border: 3px solid #ffd23d;
+    border-radius: 16px; padding: 26px 32px; text-align: center; color: #fff; text-shadow: 0 2px 0 #000; }
+  .card h1 { margin: 0 0 4px; font-size: 40px; letter-spacing: 1px; }
+  .card h1 b { color: #ffd23d; }
+  .card h2 { margin: 0 0 10px; font-size: 20px; color: #7df3c9; letter-spacing: 2px; }
+  .card p { font-size: 16px; line-height: 1.55; color: #e8f5e0; margin: 8px 0; }
+  .card .keys { font-size: 13px; color: #bfe8a8; line-height: 1.7; }
+  .big-btn { font-family: inherit; font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #221a00;
+    background: #ffd23d; border: none; border-radius: 10px; padding: 12px 34px; cursor: pointer; margin-top: 12px; }
+  .choice-btns { display: flex; gap: 14px; justify-content: center; margin-top: 14px; }
+  .choice-btns button { font-family: inherit; font-size: 16px; font-weight: 900; padding: 12px 22px; border-radius: 10px;
+    cursor: pointer; border: 2px solid #fff; color: #fff; background: rgba(255,255,255,0.12); text-shadow: 0 2px 0 #000; }
+  #choice-yes { background: #9c3f1c !important; border-color: #ff9a2e !important; }
+  #choice-no { background: #1d6b2f !important; border-color: #7be495 !important; }
+  #over-stats { font-size: 15px; line-height: 1.8; color: #ffe9a8; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="BENIH TERAKHIR: game berkebun 3D — Sari menjaga teras benih vulkanik 40 hari menuju Panen Raya"></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="hud">
+  <div id="hud-top">
+    <div id="hud-title" class="box"><h1>🌱 BENIH <b>TERAKHIR</b></h1><div class="sub">40 Hari Menuju Panen Raya — Teras Sari</div></div>
+    <div id="hud-cal-wrap" class="box">
+      <span id="hud-day">HARI 1/40</span> &nbsp;<span id="hud-day-label">Teras Subuh</span>
+      <div id="hud-calendar"></div>
+    </div>
+    <div id="hud-right" class="box">
+      <div id="hud-water">AIR 12/12</div>
+      <div id="hud-water-bar-wrap"><div id="hud-water-bar"></div></div>
+      <div id="hud-coins">🪙 10</div>
+    </div>
+  </div>
+
+  <div id="hud-orders-wrap" class="box">
+    <div class="label">📋 PESANAN 6 KELUARGA</div>
+    <div id="hud-orders"></div>
+  </div>
+
+  <div id="hud-inv-wrap" class="box">
+    <div class="label">🌰 BENIH (klik = pilih)</div>
+    <div id="hud-seeds"></div>
+    <div class="label" style="margin-top:8px">🧺 HASIL PANEN</div>
+    <div id="hud-harvest"></div>
+  </div>
+
+  <div id="hud-tool" class="box">🪣 Gembor di tangan Sari</div>
+  <div id="hud-hint" class="box">Klik bedeng: tanam / siram / panen<br>1–5 benih • Spasi siram • H panen • Enter tidur</div>
+
+  <div id="hud-bottom">
+    <div id="hud-message">Selamat pagi, Sari. Teras menunggu tanganmu.</div>
+    <div id="hud-selected">Klik bedeng di teras untuk memilih</div>
+    <div id="hud-actions">
+      <button id="btn-plant">🌱 TANAM (P)</button>
+      <button id="btn-water">💧 SIRAM (Spasi)</button>
+      <button id="btn-harvest">🧺 PANEN (H)</button>
+      <button id="btn-sleep">😴 TIDUR → Hari Berikutnya (Enter)</button>
+    </div>
+  </div>
+
+  <div id="hud-flash"></div>
+
+  <div id="screen-title" class="screen">
+    <div class="card">
+      <h1>🌱 BENIH <b>TERAKHIR</b></h1>
+      <h2>40 HARI MENUJU PANEN RAYA</h2>
+      <p>Sari, cucu penjaga teras benih terakhir di lereng vulkanik, harus memenuhi pesanan
+      <b>6 keluarga bernama</b> sebelum gerbang irigasi ditutup di hari ke-40. Mata air menyusut
+      sedikit demi sedikit setiap hari — kangkung cepat panen 3 hari, cabai pusaka 14 hari, labu 18 hari.</p>
+      <p>Tanam dengan benih, siram dengan gembor, panen saat matang. Di tengah musim, pembuat bata
+      akan menawar airmu dengan koin. Pilihlah: teras yang haus, atau kantong yang penuh?</p>
+      <p class="keys">Klik bedeng untuk memilih • 1–5 pilih benih • Spasi siram • H panen • Enter tidur &amp; maju sehari<br>
+      Tanah lembap semalam = tanaman tumbuh. Tanah kering = tanaman menunggu.</p>
+      <button id="btn-start" class="big-btn">MULAI MENANAM ▸</button>
+    </div>
+  </div>
+
+  <div id="screen-choice" class="screen" style="display:none">
+    <div class="card">
+      <h1>🧱 TAWARAN PAK ROJAK</h1>
+      <h2>HARI KE-20 — TENGAH MUSIM</h2>
+      <p>Pembuat bata dari bawah lereng datang dengan gerobak kosong: <b>"Jual airmu, Nak.
+      30 koin untuk 4 jatah air hari ini saja."</b> Bata-batanya menunggu dibakar — dan
+      kantongmu sudah lama tipis. Tapi bedeng cabai pusaka sedang haus.</p>
+      <div class="choice-btns">
+        <button id="choice-yes">TERIMA — +30 koin, air −4</button>
+        <button id="choice-no">TOLAK — air untuk teras</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-over" class="screen" style="display:none">
+    <div class="card">
+      <h1 id="over-title">TERAS LESTARI</h1>
+      <h2>HARI KE-40 — PANEN RAYA</h2>
+      <p id="over-text"></p>
+      <p id="over-stats"></p>
+      <button id="btn-restart" class="big-btn">TANAM LAGI (R) ↺</button>
+    </div>
+  </div>
+</div>
+<script src="./vendor/three.min.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
