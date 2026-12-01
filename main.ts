@@ -1,14 +1,12 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// BENIH TERAKHIR — 40 Hari Menuju Panen Raya: a 3D gardening game built on Three.js, where
+// Sari races the calendar to fill six named families' harvest orders before the day-40 Panen Raya.
+// This file is the hand-in script for that game. It copies the playable game/ folder and the
+// screenshots/ folder from beside this file into the output directory, then writes
+// dossier.json there — the summary the judge reads — using the vendored make.fun library.
+// The garden itself lives in game/ (index.html plus its vendored modules); this script only
+// gathers it up and describes it for judging.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
+// Preview it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -49,6 +47,21 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// Hand-in summary for BENIH TERAKHIR: count what actually landed in the output
+// directory so the build log shows the game and its screenshots went out together.
+if (process.exitCode !== 1) {
+  const countFiles = (dir: string): number => {
+    try {
+      return readdirSync(dir).length;
+    } catch {
+      return 0;
+    }
+  };
+  console.log(
+    `BENIH TERAKHIR handed in: ${countFiles(join(out, 'game'))} game files, ${countFiles(join(out, 'screenshots'))} screenshots`,
+  );
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
