@@ -70,6 +70,13 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   world.tick(dt, now / 1000);
+  // Teks melayang mengikuti bedengnya di layar (proyeksi dunia → persen).
+  hud.updateFloaters(now, (bedIndex) => {
+    const b = world.beds[bedIndex];
+    if (!b) return null;
+    const v = new THREE.Vector3(b.group.position.x, b.group.position.y + 3.7, b.group.position.z).project(camera);
+    return { x: (v.x * 0.5 + 0.5) * 100, y: (-v.y * 0.5 + 0.5) * 100 };
+  });
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }

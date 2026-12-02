@@ -24,6 +24,14 @@ Sari, cucu penjaga teras benih terakhir di lereng vulkanik, harus memenuhi pesan
 panen **6 keluarga bernama** sebelum gerbang irigasi ditutup di hari ke-40 — mata air
 menyusut sedikit demi sedikit setiap hari.
 
+**v2 (2 Des 2026)** menambah empat sistem yang terbaca langsung dari layar:
+**plakat bedeng** (nama tanaman, pip tahap, sisa hari / MATANG!, bar air tanah, label PUPUK),
+**cuaca harian** (hujan menyiram gratis, kemarau memotong jatah air & melayukan tanaman),
+**pasar harian** (harga tiap tanaman berubah tiap pagi — panen saat mahal), dan
+**pupuk kompos** (tiap panen +1 kompos; kompos membuat bedeng menua +2 malam).
+Teks melayang peristiwa ("+17 KOIN", "✓ LENGKAP +10", "🥀 LAYU — AIR 0%") muncul di atas
+bedengnya, dan peti di lapak pasar terisi seiring panen.
+
 ## Cara main
 
 Buka `game/index.html` lewat server statis apa pun (mis. `node serve.ts` lalu
@@ -31,13 +39,17 @@ http://localhost:8080), atau langsung dari `game/`.
 
 - **Klik bedeng** — pilih; klik lagi = tanam / siram / panen (sesuai keadaan bedeng)
 - **1–5** — pilih benih (Kangkung 3 hari, Lobak 5 hari, Jagung Manis 10 hari, Cabai Rawit 14 hari, Labu 18 hari)
-- **P** tanam • **Spasi** siram • **H** panen • **Enter** tidur → hari berikutnya • **R** ulang
+- **P** tanam • **Spasi** siram • **H** panen • **F** tebar pupuk kompos • **Enter** tidur → hari berikutnya • **R** ulang
 
 ## Aturan
 
 - Tiap pagi ambil air dari mata air — jatah harian **menyusut** (hari 1: 12, hari 40: 2).
 - Tanaman tumbuh semalam **hanya bila tanah lembap**; kelembapan terbawa ke besok lalu berkurang.
-- Panen otomatis mengisi pesanan keluarga (bonus +10 koin per pesanan lengkap).
+- Panen otomatis mengisi pesanan keluarga (bonus +10 koin per pesanan lengkap) dan
+  dibayar **harga pasar hari itu** (papan PASAR HARI INI, berubah ±45% tiap pagi).
+- **Cuaca** berputar deterministik: hujan menaikkan kelembapan semua bedeng +0,6 gratis;
+  kemarau mempercepat pengeringan ×1,5 dan memotong jatah air 2.
+- **Kompos**: tiap panen +1; tebar ke bedeng ber-tanaman → malam itu menua +2 tahap-hari.
 - **Hari ke-20, Pak Rojak si pembuat bata** menawarkan 30 koin untuk 4 jatah air — pilihan moral tengah musim.
 - **Hari ke-40 = Panen Raya**, akhir bercabang: Teras Lestari (6/6 pesanan), Panen Cukup (3–5), Teras Kering (0–2).
 
@@ -47,11 +59,11 @@ http://localhost:8080), atau langsung dari `game/`.
 | --- | --- |
 | `game/index.html` | Halaman + CSS HUD (kalender 40 hari, pesanan, inventaris) |
 | `game/vendor/three.min.js` | Three.js r128 (vendor, bukan source kita) |
-| `game/src/config.js` | Semua angka penyeimbang + 6 pesanan keluarga + jadwal air |
+| `game/src/config.js` | Semua angka penyeimbang + 6 pesanan keluarga + jadwal air + cuaca harian + harga pasar |
 | `game/src/plants.js` | Tampilan tanaman per tahap tumbuh (4 tahap, 5 tanaman berbeda) |
-| `game/src/world.js` | Dunia 3D: terasering 3 tingkat, mata air, gunung, Sari + gembor |
-| `game/src/state.js` | Logika musim: hari, air, benih, panen, pesanan, pilihan moral, akhir |
-| `game/src/hud.js` | HUD DOM + layar judul / pilihan moral / akhir |
+| `game/src/world.js` | Dunia 3D: terasering, plakat bedeng, mata air menyusut, lapak pasar + peti, hujan, Sari + gembor |
+| `game/src/state.js` | Logika musim: hari, air, cuaca, pasar, kompos, panen, pesanan, pilihan moral, akhir |
+| `game/src/hud.js` | HUD DOM: kalender+cuaca, pasar, kompos, teks melayang + layar judul / pilihan / akhir |
 | `game/src/input.js` | Keyboard + pointer |
 | `game/src/audio.js` | Suara sintetis WebAudio (nol file, nol jaringan) |
 | `game/src/shots.js` | Adegan screenshot deterministik (`?shot=`) |
@@ -59,9 +71,11 @@ http://localhost:8080), atau langsung dari `game/`.
 
 ## Screenshot
 
-4 adegan asli dari kode game (`shots.json`): `1-cover.jpg` (hari 12, HUD lengkap —
-bedeng multi-tahap + gembor di tangan + inventaris benih & panen + kalender 40 hari),
-`2-siram.jpg` (hari 6, menyiram cabai), `3-panen.jpg` (hari 26, panen besar),
+4 adegan poster asli dari kode game (`shots.json`): `1-cover.jpg` (hari 24 cerah —
+banner "PANEN BESAR — 3/6 PESANAN TUNTAS!", plakat bedeng lengkap, teks melayang
+"+17 KOIN" & "✓ LENGKAP +10", papan pasar + panel kompos, peti lapak penuh),
+`2-hujan.jpg` (hari 8 hujan — plakat air penuh, "💧 TANAH BASAH +60%"),
+`3-kemarau.jpg` (hari 32 kemarau — banner "AIR TINGGAL 2!", tanaman layu, mata air menyusut),
 `4-raya.jpg` (hari 40, akhir Teras Lestari). Dibuat ulang dengan `tests/shots.py`
 (headless Chromium via venv `~/.venv-playwright` — patchright di `~/.venv-scrapling`
 tidak mengeksekusi script di VM ini, sudah diverifikasi), diverifikasi lewat

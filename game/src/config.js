@@ -1,5 +1,6 @@
 // config.js — Semua angka penyeimbang + data dunia BENIH TERAKHIR.
-// Satu-satunya tempat angka game tinggal: tanaman, pesanan, air, koin.
+// Satu-satunya tempat angka game tinggal: tanaman, pesanan, air, koin,
+// cuaca harian, harga pasar, dan pupuk kompos.
 export const CFG = {
   totalDays: 40,
   bedsPerTier: 4,
@@ -15,6 +16,15 @@ export const CFG = {
   brickOfferDay: 20,          // hari tawaran pembuat bata (pilihan moral)
   brickOfferCoins: 30,
   brickOfferWater: 4,
+  // Pupuk kompos: tiap panen menghasilkan 1 kompos; bedeng ber-kompos
+  // menua +1 hari ekstra tiap malam (tumbuh dua kali lebih cepat).
+  compostStart: 1,
+  compostPerHarvest: 1,
+  // Cuaca: kemarau memangkas jatah air dan mempercepat tanah mengering;
+  // hujan membasahi semua bedeng gratis di malam hari.
+  droughtQuotaCut: 2,
+  droughtDecayMul: 1.5,
+  rainMoisture: 0.6,
 };
 
 // Tanaman: panen pada jadwal berbeda — cepat vs pusaka lambat.
@@ -42,6 +52,37 @@ export const ORDERS = [
 export function waterQuota(day) {
   const t = (day - 1) / (CFG.totalDays - 1);
   return Math.max(CFG.waterEnd, Math.round(CFG.waterStart + (CFG.waterEnd - CFG.waterStart) * t));
+}
+
+// Cuaca hari ke-d — deterministik dari nomor hari (tanpa acak):
+// pola 9 hari berulang: 2 hari hujan, 2 hari kemarau, 5 hari cerah.
+// Hari 1+8 hujan (awal basah, tanah gratis lembap), hari 20 cerah
+// (tawaran bata tidak tercampur cuaca), hari 24 cerah, hari 40 cerah.
+export function weatherFor(day) {
+  const h = (day * 13 + 5) % 9;
+  if (h <= 1) return 'hujan';
+  if (h >= 7) return 'kemarau';
+  return 'cerah';
+}
+
+export const WEATHERS = {
+  cerah:   { name: 'Cerah',   icon: '☀️', note: 'hari biasa di teras' },
+  hujan:   { name: 'Hujan',   icon: '🌧️', note: 'tanah basah gratis semalam' },
+  kemarau: { name: 'Kemarau', icon: '🔥', note: 'air −2, tanah cepat kering' },
+};
+
+// Jatah air efektif hari ke-d sesudah potongan kemarau.
+export function waterQuotaFor(day) {
+  const q = waterQuota(day);
+  return weatherFor(day) === 'kemarau' ? Math.max(1, q - CFG.droughtQuotaCut) : q;
+}
+
+// Harga pasar tanaman hari ke-d — gelombang deterministik per tanaman:
+// panen di hari harga naik membayar lebih dari harga dasar config.
+export function priceFor(cropId, day) {
+  const idx = CROP_IDS.indexOf(cropId);
+  const wave = 1 + 0.45 * Math.sin(day * 0.9 + idx * 1.7);
+  return Math.max(1, Math.round(CROPS[cropId].price * wave));
 }
 
 // Palet: hijau tropis + terakota + batu vulkanik (bukan pastel generik).

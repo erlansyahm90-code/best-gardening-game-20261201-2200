@@ -9,6 +9,7 @@ export class Input {
     document.getElementById('btn-plant').addEventListener('click', () => game.plant());
     document.getElementById('btn-water').addEventListener('click', () => game.water());
     document.getElementById('btn-harvest').addEventListener('click', () => game.harvest());
+    document.getElementById('btn-compost').addEventListener('click', () => game.applyCompost());
     document.getElementById('btn-sleep').addEventListener('click', () => game.sleep());
     document.getElementById('btn-start').addEventListener('click', () => game.start());
     document.getElementById('btn-restart').addEventListener('click', () => game.restart());
@@ -32,6 +33,7 @@ export class Input {
     }
     if (e.key === ' ') { e.preventDefault(); g.water(); return; }
     if (e.key === 'h' || e.key === 'H') { g.harvest(); return; }
+    if (e.key === 'f' || e.key === 'F') { g.applyCompost(); return; }
     if (e.key === 'p' || e.key === 'P') { g.plant(); return; }
     if (e.key === 'r' || e.key === 'R') { g.restart(); return; }
   }

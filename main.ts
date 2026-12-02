@@ -1,7 +1,10 @@
 // BENIH TERAKHIR — 40 Hari Menuju Panen Raya: a 3D gardening game built on Three.js, where
 // Sari races the calendar to fill six named families' harvest orders before the day-40 Panen Raya.
-// This file is the hand-in script for that game. It copies the playable game/ folder and the
-// screenshots/ folder from beside this file into the output directory, then writes
+// Every bed wears a floating plaque (crop, growth-stage pips, days left, soil-moisture bar), the
+// weather turns daily (rain waters the beds for free, drought cuts the quota and wilts the crops),
+// the market board reprices every crop each morning, and compost from each harvest doubles a bed's
+// overnight growth. This file is the hand-in script for that game. It copies the playable game/
+// folder and the screenshots/ folder from beside this file into the output directory, then writes
 // dossier.json there — the summary the judge reads — using the vendored make.fun library.
 // The garden itself lives in game/ (index.html plus its vendored modules); this script only
 // gathers it up and describes it for judging.
