@@ -63,6 +63,11 @@ export class Hud {
       const cell = document.createElement('span');
       cell.className = 'cal-cell'; cell.textContent = d;
       cell.id = `cal-${d}`;
+      // Penanda peristiwa DI strip kalender itu sendiri (pola lapangan:
+      // FROST/FAIR terbaca dari stripnya) — hari 20 tawaran bata, hari 40
+      // Panen Raya / gerbang irigasi ditutup.
+      if (d === CFG.brickOfferDay) cell.title = 'Hari 20 — Tawaran Pak Rojak (pembuat bata)';
+      if (d === CFG.totalDays) { cell.classList.add('raya'); cell.title = 'Hari 40 — PANEN RAYA: gerbang irigasi ditutup'; }
       cal.appendChild(cell);
     }
   }

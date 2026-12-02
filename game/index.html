@@ -30,6 +30,7 @@
   .cal-cell.past { background: #2fae4e; color: #eaffea; border-color: #2fae4e; }
   .cal-cell.today { background: #ffd23d; color: #221a00; border-color: #ffd23d; }
   .cal-cell.offer { outline: 2px solid #ff5b3d; }
+  .cal-cell.raya { background: #ff9a2e; color: #221a00; border-color: #ffd23d; font-weight: 900; }
   #hud-right { padding: 6px 14px 8px; text-align: right; min-width: 170px; }
   #hud-water { font-size: 23px; font-weight: 900; color: #7fd4ff; }
   #hud-water-bar-wrap { height: 9px; background: rgba(255,255,255,0.2); border-radius: 5px; margin-top: 3px; overflow: hidden; }
@@ -97,6 +98,13 @@
   .card h2 { margin: 0 0 10px; font-size: 20px; color: #7df3c9; letter-spacing: 2px; }
   .card p { font-size: 16px; line-height: 1.55; color: #e8f5e0; margin: 8px 0; }
   .card .keys { font-size: 13px; color: #bfe8a8; line-height: 1.7; }
+  /* Strip angka ruang lingkup game — pola juara: seluruh game dibuktikan
+     dalam satu bingkai angka besar (6 keluarga, 5 tanaman, 40 hari…). */
+  .card .counts { display: flex; gap: 6px; justify-content: center; margin: 14px 0 4px; }
+  .card .counts div { flex: 1; background: rgba(255, 210, 61, 0.13); border: 2px solid rgba(255, 210, 61, 0.65);
+    border-radius: 9px; padding: 7px 2px 5px; }
+  .card .counts b { display: block; font-size: 27px; color: #ffd23d; line-height: 1; }
+  .card .counts span { font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #e8f5e0; }
   .big-btn { font-family: inherit; font-size: 20px; font-weight: 900; letter-spacing: 2px; color: #221a00;
     background: #ffd23d; border: none; border-radius: 10px; padding: 12px 34px; cursor: pointer; margin-top: 12px; }
   .choice-btns { display: flex; gap: 14px; justify-content: center; margin-top: 14px; }
@@ -170,6 +178,14 @@
       naik-turun tiap hari</b>, <b>hujan membasahi tanah gratis</b> tapi <b>kemarau memangkas air</b>,
       dan <b>pupuk kompos</b> dari sisa panen membuat tanaman menua dua kali lebih cepat.
       Di tengah musim, pembuat bata akan menawar airmu dengan koin. Pilihlah: teras yang haus, atau kantong yang penuh?</p>
+      <div class="counts">
+        <div><b>6</b><span>KELUARGA</span></div>
+        <div><b>5</b><span>TANAMAN</span></div>
+        <div><b>12</b><span>BEDENG</span></div>
+        <div><b>40</b><span>HARI</span></div>
+        <div><b>3</b><span>CUACA</span></div>
+        <div><b>3</b><span>AKHIR</span></div>
+      </div>
       <p class="keys">Klik bedeng untuk memilih • 1–5 pilih benih • Spasi siram • H panen • F pupuk kompos • Enter tidur &amp; maju sehari<br>
       Plakat di atas tiap bedeng menulis tahap, sisa hari, dan air tanahnya. Tanah lembap semalam = tanaman tumbuh.</p>
       <button id="btn-start" class="big-btn">MULAI MENANAM ▸</button>

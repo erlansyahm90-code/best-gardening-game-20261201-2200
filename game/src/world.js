@@ -19,6 +19,21 @@ function hexCss(color) {
   return '#' + color.toString(16).padStart(6, '0');
 }
 
+// Papan nama bertekstur kanvas — sistem bernama ditulis DI DALAM adegan
+// (pola juara: setiap sistem terbaca dari gambarnya sendiri, bukan panel).
+// Mengembalikan {canvas, tex, draw} — draw(ctx2d, W, H) menggambar ulang.
+function makeSign(w = 256, h = 128) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const tex = new THREE.CanvasTexture(canvas);
+  return { canvas, tex, draw(fn) { fn(canvas.getContext('2d'), w, h); tex.needsUpdate = true; } };
+}
+function signBoard(sign, w, h) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: sign.tex, transparent: true }));
+  return m;
+}
+
 export class World {
   constructor(scene) {
     this.scene = scene;
@@ -32,6 +47,7 @@ export class World {
     this.buildGround();
     this.buildTerraces();
     this.buildSpring();
+    this.buildGate();
     this.buildChannel();
     this.buildStall();
     this.buildVolcano();
@@ -279,12 +295,71 @@ export class World {
       rock.position.set(x, 0.2, z); rock.rotation.set(Math.random(), Math.random(), 0);
       this.scene.add(rock);
     }
-    // Papan kayu mata air.
+    // Papan kayu mata air — sekarang BERTULIS: nama + DEBIT % + meteran,
+    // digambar ulang tiap hari dari faktor susut yang sama dengan kolamnya,
+    // supaya ketegangan musim terbaca dari papan di dalam adegan.
     const sign = new THREE.Group();
     sign.add(box(0.18, 1.4, 0.18, 0x6b4423, 0, 0.7, 0));
-    sign.add(box(2.4, 0.8, 0.1, 0x8a5a33, 0, 1.6, 0));
+    sign.add(box(3.2, 1.02, 0.1, 0x8a5a33, 0, 1.6, 0));
+    this.springSignTex = makeSign(256, 128);
+    const board = signBoard(this.springSignTex, 3.1, 0.95);
+    board.position.set(0, 1.6, 0.06); sign.add(board);
     sign.position.set(-10.5, 0, 4.6); this.scene.add(sign);
     this.springSign = sign;
+    this.updateSpringSign(1);
+  }
+
+  // Gambar ulang papan mata air untuk hari ini: debit = faktor susut kolam.
+  updateSpringSign(day) {
+    if (!this.springSignTex) return;
+    const shrink = 1 - 0.45 * ((day - 1) / (CFG.totalDays - 1));
+    const pct = Math.round(shrink * 100);
+    this.springSignTex.draw((x, W, H) => {
+      x.clearRect(0, 0, W, H);
+      x.fillStyle = 'rgba(14,36,12,0.92)';
+      x.strokeStyle = '#ffd23d'; x.lineWidth = 6;
+      x.beginPath();
+      if (x.roundRect) x.roundRect(4, 4, W - 8, H - 8, 14); else x.rect(4, 4, W - 8, H - 8);
+      x.fill(); x.stroke();
+      x.fillStyle = '#9fdcff'; x.font = '900 30px Arial'; x.textAlign = 'center';
+      x.fillText('MATA AIR SARI', W / 2, 42);
+      x.fillStyle = pct <= 65 ? '#ff9a5c' : '#ffffff';
+      x.font = '900 27px Arial';
+      x.fillText(`DEBIT ${pct}%`, W / 2, 78);
+      x.fillStyle = 'rgba(255,255,255,0.25)';
+      x.fillRect(28, 94, W - 56, 14);
+      x.fillStyle = pct <= 65 ? '#e2572b' : '#39b6e8';
+      x.fillRect(28, 94, Math.max(6, (W - 56) * shrink), 14);
+    });
+  }
+
+  buildGate() {
+    // GERBANG IRIGASI di saluran depan teras: dua tiang batu +
+    // papan pintu air kayu + papan nama. Inilah benda tenggat cerita —
+    // gerbang yang ditutup di hari ke-40 — dibuat terlihat di frame.
+    const g = new THREE.Group();
+    g.add(box(0.55, 1.7, 0.55, PALETTE.stoneDark, 0, 0.45, -0.85));
+    g.add(box(0.55, 1.7, 0.55, PALETTE.stoneDark, 0, 0.45, 0.85));
+    g.add(box(0.3, 1.15, 1.7, 0x8a5a33, 0, 0.35, 0));       // pintu air kayu
+    g.add(box(0.4, 0.3, 2.3, PALETTE.stone, 0, 1.42, 0));    // balok lintang
+    const signTex = makeSign(256, 128);
+    signTex.draw((x, W, H) => {
+      x.clearRect(0, 0, W, H);
+      x.fillStyle = 'rgba(14,36,12,0.92)';
+      x.strokeStyle = '#ff9a2e'; x.lineWidth = 6;
+      x.beginPath();
+      if (x.roundRect) x.roundRect(4, 4, W - 8, H - 8, 14); else x.rect(4, 4, W - 8, H - 8);
+      x.fill(); x.stroke();
+      x.fillStyle = '#ffd23d'; x.font = '900 27px Arial'; x.textAlign = 'center';
+      x.fillText('GERBANG IRIGASI', W / 2, 52);
+      x.fillStyle = '#ffffff'; x.font = '900 25px Arial';
+      x.fillText('DITUTUP HARI 40', W / 2, 92);
+    });
+    const board = signBoard(signTex, 2.9, 1.35);
+    board.position.set(-0.25, 2.3, 0); g.add(board);
+    g.position.set(-4.2, -0.35, 4.55);
+    this.scene.add(g);
+    this.gate = g;
   }
 
   buildChannel() {
@@ -315,6 +390,22 @@ export class World {
     const roof = box(3.6, 0.14, 2.4, PALETTE.terracotta, 0, 2.15, 0);
     roof.rotation.z = 0.06; stall.add(roof);
     stall.add(box(3.0, 0.5, 1.4, 0x8a5a33, 0, 0.75, 0));
+    // Papan nama warung — mengikat warung di adegan ke panel PASAR HARI INI.
+    const stallSignTex = makeSign(256, 128);
+    stallSignTex.draw((x, W, H) => {
+      x.clearRect(0, 0, W, H);
+      x.fillStyle = 'rgba(14,36,12,0.92)';
+      x.strokeStyle = '#ffd23d'; x.lineWidth = 6;
+      x.beginPath();
+      if (x.roundRect) x.roundRect(4, 4, W - 8, H - 8, 14); else x.rect(4, 4, W - 8, H - 8);
+      x.fill(); x.stroke();
+      x.fillStyle = '#ffd23d'; x.font = '900 29px Arial'; x.textAlign = 'center';
+      x.fillText('WARUNG PASAR', W / 2, 52);
+      x.fillStyle = '#ffffff'; x.font = '900 23px Arial';
+      x.fillText('PANEN DIBAYAR HARGA HARI INI', W / 2, 90);
+    });
+    const stallSign = signBoard(stallSignTex, 2.5, 1.05);
+    stallSign.position.set(0, 1.62, 0.78); stall.add(stallSign);
     stall.position.set(10.6, -0.45, 5.4);
     stall.rotation.y = -0.3;
     this.scene.add(stall);
@@ -421,6 +512,7 @@ export class World {
   setDay(day, weather) {
     this.weather = weather;
     const shrink = 1 - 0.45 * ((day - 1) / (CFG.totalDays - 1));
+    this.updateSpringSign(day);
     if (this.springPool) this.springPool.scale.set(shrink, 1, shrink);
     if (this.springStream) this.springStream.scale.x = shrink;
     if (this.channelWater) this.channelWater.scale.x = 0.4 + 0.6 * shrink;

@@ -1,4 +1,4 @@
-// shots.js — Adegan screenshot deterministik (?shot=cover|hujan|kemarau|raya).
+// shots.js — Adegan screenshot deterministik (?shot=cover|judul|hujan|kemarau|raya).
 // BUKAN komposit: tiap adegan menata dunia nyata game (bedeng, plakat, HUD,
 // cuaca, pasar, peti warung yang sama dengan yang dimainkan) lalu
 // membekukannya untuk ditangkap headless. Tiap adegan adalah POSTER:
@@ -126,6 +126,34 @@ export function stageShot(name, seed, ctx) {
     hud.floater('🥀 LAYU — AIR 0%', 3, '', true);
     hud.showBanner('🔥 KEMARAU — AIR TINGGAL 2!');
     hud.setMessage('Mata air menyusut dan tanah retak. Siram cabai pusaka dulu — Bu Lastri kurang 2 lagi.');
+  } else if (name === 'judul') {
+    // JUDUL — kartu judul di atas teras yang hidup (pola juara: satu frame
+    // membuktikan ruang lingkup game dalam strip angka besar 6/5/12/40/3/3,
+    // sementara bedeng + plakat + mata air tetap terlihat di belakangnya).
+    baseState(ctx, 24, 4, 186);
+    s.seeds = { kangkung: 5, lobak: 3, jagung: 2, cabai: 1, labu: 1 };
+    s.harvest = { kangkung: 15, lobak: 12, jagung: 8, cabai: 16, labu: 4 };
+    s.totalHarvested = 55; s.totalWatered = 74; s.compost = 3;
+    s.orders[0].got = 10; s.orders[1].got = 8; s.orders[2].got = 4;
+    s.orders[3].got = 15; s.orders[3].done = true;
+    s.orders[4].got = 12; s.orders[4].done = true;
+    s.orders[5].got = 6; s.orders[5].done = true;
+    plantAt(ctx, 0, 'jagung', 3, 0.8);
+    plantAt(ctx, 1, 'cabai', 3, 0.9); fertAt(ctx, 1);
+    plantAt(ctx, 2, 'labu', 2, 0.7);
+    plantAt(ctx, 3, 'kangkung', 3, 1.0);
+    plantAt(ctx, 4, 'lobak', 3, 0.9);
+    plantAt(ctx, 5, 'cabai', 2, 0.6);
+    plantAt(ctx, 6, 'jagung', 1, 0.8);
+    plantAt(ctx, 7, 'kangkung', 0, 0.7);
+    plantAt(ctx, 8, 'labu', 3, 0.8);
+    plantAt(ctx, 9, 'cabai', 1, 0.5);
+    plantAt(ctx, 10, 'lobak', 2, 0.9);
+    plantAt(ctx, 11, 'jagung', 2, 0.6);
+    world.setCrates(12);
+    s.screen = 'title';
+    hud.showTitle();
+    hud.setMessage('Sari, cucu penjaga teras benih terakhir — 40 hari menuju Panen Raya.');
   } else {
     // 'raya' (dan apa pun): Hari 40 — PANEN RAYA, akhir TERAS LESTARI.
     baseState(ctx, 40, 2, 214);
